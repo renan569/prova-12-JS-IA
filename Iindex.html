@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerenciador de Notas</title>
+  <script src="script.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 4px 8px rgba(0,0,0,0.1);
+    }
+    input {
+      width: 70%;
+      padding: 10px;
+      margin-right: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      padding: 10px 15px;
+      background: #007bff;
+      border: none;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+    }
+    li {
+      background: #fafafa;
+      margin: 5px 0;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .remove-btn {
+      background: red;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .remove-btn:hover {
+      background: darkred;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Gerenciador de Notas</h1>
+    <div>
+      <input type="text" id="noteInput" placeholder="Digite o título da nota">
+      <button id="addNoteBtn">Adicionar Nota</button>
+    </div>
+    <ul id="notesList"></ul>
+  </div>
+
+  <script>
+    // Recupera notas do Local Storage
+    function getNotes() {
+      let notes = localStorage.getItem("notes");
+      return notes ? JSON.parse(notes) : [];
+    }
+
+    // Salva notas no Local Storage
+    function saveNotes(notes) {
+      localStorage.setItem("notes", JSON.stringify(notes));
+    }
+
+    // Renderiza notas na tela
+    function renderNotes() {
+      const notesList = document.getElementById("notesList");
+      notesList.innerHTML = "";
+
+      const notes = getNotes();
+      notes.forEach(note => {
+        const li = document.createElement("li");
+        li.textContent = note;
+
+        const removeBtn = document.createElement("button");
+        removeBtn.textContent = "Remover";
+        removeBtn.className = "remove-btn";
+        removeBtn.onclick = function() {
+          removeNote(note);
+        };
+
+        li.appendChild(removeBtn);
+        notesList.appendChild(li);
+      });
+    }
+
+    // Adiciona uma nova nota
+    function addNote() {
+      const input = document.getElementById("noteInput");
+      const noteTitle = input.value.trim();
+
+      if (noteTitle === "") {
+        alert("Digite um título para a nota!");
+        return;
+      }
+
+      let notes = getNotes();
+
+      // Verifica se já existe
+      if (notes.includes(noteTitle)) {
+        alert("Já existe uma nota com esse título!");
+        return;
+      }
+
+      notes.push(noteTitle);
+      saveNotes(notes);
+      input.value = "";
+      renderNotes();
+    }
+
+    // Remove uma nota
+    function removeNote(title) {
+      let notes = getNotes();
+      notes = notes.filter(note => note !== title);
+      saveNotes(notes);
+      renderNotes();
+    }
+
+    // Evento de clique no botão
+    document.getElementById("addNoteBtn").addEventListener("click", addNote);
+
+    // Renderiza as notas ao carregar a página
+    renderNotes();
+  </script>
+</body>
+</html>
